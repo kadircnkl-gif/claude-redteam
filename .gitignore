@@ -24,3 +24,7 @@ tmp/
 /findings.json
 /redteam.sarif
 /redteam-report.md
+
+# Python
+__pycache__/
+*.pyc

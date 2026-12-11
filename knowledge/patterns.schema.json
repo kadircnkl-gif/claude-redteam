@@ -7,7 +7,7 @@
   "required": ["id", "family", "pattern", "detection", "fix_ref"],
   "properties": {
     "id": { "type": "string", "description": "Catalog id, e.g. AUTHZ-1." },
-    "family": { "type": "string", "enum": ["RECON","AUTHN","AUTHZ","INJ","XSS","FRG","CRY","SES","API","DOS","CFG","FILE","LOGIC","INF","SUP","CLI"] },
+    "family": { "type": "string", "enum": ["RECON","AUTHN","AUTHZ","INJ","XSS","FRG","CRY","SES","API","DOS","CFG","FILE","LOGIC","INF","SUP","CLI","NET","AD","SMUG","LLM","CICD"] },
     "pattern": { "type": "string", "description": "The vulnerability class in one sentence." },
     "where_it_shows": { "type": "array", "items": { "type": "string" }, "description": "Generic surfaces, e.g. 'REST /resource/{id}'." },
     "stacks": { "type": "array", "items": { "type": "string" }, "description": "Frameworks where it commonly appears." },

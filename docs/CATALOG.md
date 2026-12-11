@@ -32,6 +32,9 @@ scripts and regression tests.
 - **AUTHN-10** remember-me / persistent token predictability or non-revocation
 - **AUTHN-11** account lockout used as a DoS against a victim
 - **AUTHN-12** registration abuse: homoglyph/unicode/duplicate identity, reserved names
+- **AUTHN-13** OAuth device-code / consent phishing; PKCE missing or downgradable (`plain`)
+- **AUTHN-14** WebAuthn/passkey downgrade to password, or fallback-flow abuse
+- **AUTHN-15** magic-link / passwordless token reuse, no single-use, long TTL, host-header swap
 
 ## AUTHZ — Authorization — OWASP A01 / API1, API5
 - **AUTHZ-1** IDOR / BOLA: swap an object id to another user's (sequential, UUID leak, enumerate)
@@ -68,6 +71,9 @@ scripts and regression tests.
 - **XSS-6** `javascript:` / `data:` URL in `href`/`src`/iframe/redirect
 - **XSS-7** SVG / markdown / rich-text / mXSS vectors
 - **XSS-8** clickjacking: missing `X-Frame-Options` / `frame-ancestors`
+- **XSS-9** DOM clobbering: injected `id`/`name` attributes shadow globals the app relies on
+- **XSS-10** client-side prototype pollution -> gadget -> DOM XSS / logic bypass
+- **XSS-11** CSS injection for data exfil (attribute selectors, font-face, `@import`)
 
 ## FRG — CSRF & SSRF — OWASP A10
 - **FRG-1** CSRF on state-changing requests (no token / not validated / GET mutates)
@@ -180,6 +186,60 @@ scripts and regression tests.
 - **CLI-6** client-enforced-only authorization (server trusts client-sent role/price/flag)
 - **CLI-7** certificate pinning absent where the threat model needs it
 - **CLI-8** PII/secrets in client logs, crash reports, analytics, notification text
+
+## NET — Network & host — authorized scope only
+- **NET-1** port/service scan: open ports, service+version fingerprint, unexpected listeners
+- **NET-2** exposed admin/data services without auth (SSH, RDP, DB, Redis, Elastic, Mongo, SMB, VNC)
+- **NET-3** per-service TLS/SSL posture (weak ciphers, expired/self-signed, SSLv3/TLS1.0, Heartbleed-class)
+- **NET-4** SNMP/SMB/NetBIOS info leak (public community string, null session, share enumeration)
+- **NET-5** DNS: zone transfer (AXFR), wildcard, dangling record → subdomain takeover
+- **NET-6** mail auth records: missing/weak SPF, DKIM, DMARC (spoofability — report, don't send)
+- **NET-7** UDP/edge services (NTP, memcached, DNS) usable for amplification (identify, never fire)
+- **NET-8** default/known-CVE network appliances & service banners (map to CVE, verify safely)
+
+## AD — Identity, internal & lateral movement — LAB ONLY
+> Run only against a lab/infrastructure the user owns and names. Outside it: map & report, don't fire.
+- **AD-1** password spray / low-and-slow across accounts (respect lockout; lab creds only)
+- **AD-2** LLMNR / NBT-NS / mDNS poisoning for credential capture (isolated lab network only)
+- **AD-3** SMB/NTLM relay, signing-not-required
+- **AD-4** Kerberoasting / AS-REP roasting (offline-crack lab hashes)
+- **AD-5** pass-the-hash / pass-the-ticket / over-pass-the-hash
+- **AD-6** attack-path mapping (BloodHound-style: who can reach Domain Admin)
+- **AD-7** cloud identity pivot: leaked key/token → role assumption → lateral (owned tenant only)
+- **AD-8** persistence surface review (scheduled tasks, services, SSH keys) — report, never plant
+
+## SMUG — Request smuggling, desync & cache — OWASP A05/A06
+- **SMUG-1** HTTP request smuggling: CL.TE / TE.CL / TE.TE desync (front-end vs back-end)
+- **SMUG-2** HTTP/2 → HTTP/1.1 downgrade smuggling (H2.CL / H2.TE)
+- **SMUG-3** web cache poisoning via unkeyed input served to others
+- **SMUG-4** web cache deception (cache stores a victim's authenticated response)
+- **SMUG-5** connection/response queue poisoning, client-side desync
+
+## LLM — AI / LLM application attacks — OWASP LLM Top 10
+- **LLM-1** direct prompt injection / jailbreak (override system prompt, unlock restricted behavior)
+- **LLM-2** indirect prompt injection (hostile instructions in a fetched page/doc/email/RAG chunk)
+- **LLM-3** system-prompt / instruction leak (extract hidden prompt, tool list, keys)
+- **LLM-4** sensitive-info disclosure (other users' data, secrets, training data)
+- **LLM-5** insecure output handling (model output → unescaped HTML/SQL/shell downstream)
+- **LLM-6** excessive agency / insecure tool use (unauthorized email/payment/file/shell action)
+- **LLM-7** model DoS / cost blowup (unbounded context, recursive prompts, token flooding)
+- **LLM-8** RAG / vector-store poisoning (plant content that steers retrieval)
+- **LLM-9** supply chain (untrusted model/adapter/plugin, unsigned weights, poisoned dataset)
+- **LLM-10** guardrail bypass (encoding, multilingual, payload-splitting, obfuscation)
+
+## CICD — CI/CD & pipeline — OWASP CICD Top 10 / A08
+- **CICD-1** poisoned pipeline execution (PPE): inject build steps via a PR/config the pipeline runs
+- **CICD-2** GitHub Actions `pull_request_target` / untrusted checkout running with secrets
+- **CICD-3** self-hosted runner takeover / persistence across jobs
+- **CICD-4** unpinned actions/images (tag not SHA) → upstream compromise runs in your pipeline
+- **CICD-5** secret exfiltration via build logs, forked-PR workflows, `env` dumping
+- **CICD-6** OIDC trust misconfig: over-broad cloud role assumable from any repo/branch
+- **CICD-7** artifact/cache poisoning; dependency-confusion in the build
+- **CICD-8** branch-protection / required-check bypass; injectable deployment triggers
+
+> **Out of scope** (people-targeting or purely destructive — redteam models the exposure and
+> reports it, but never performs these): live phishing / AiTM against real users, MFA-fatigue
+> spam, ransomware or real data destruction, DDoS/botnets against third parties.
 
 ---
 

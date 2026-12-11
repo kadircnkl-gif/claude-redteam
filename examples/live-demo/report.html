@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>redteam report — http://127.0.0.1:8099</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+background:#0d1117;color:#e6edf3}
+.wrap{max-width:980px;margin:0 auto;padding:32px 20px 80px}
+header h1{margin:0 0 4px;font-size:1.7rem}
+header .sub{color:#8b949e;font-size:.95rem}
+.pills{margin:18px 0 8px;display:flex;gap:8px;flex-wrap:wrap}
+.pill{color:#fff;padding:5px 12px;border-radius:999px;font-weight:600;font-size:.85rem}
+code{font-family:ui-monospace,Cascadia Code,Consolas,monospace;font-size:.85em}
+.card{border:1px solid #30363d;border-left:5px solid var(--sev);border-radius:10px;
+padding:16px 18px;margin:16px 0;background:#161b22}
+.chead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chead h3{margin:6px 0 0;flex-basis:100%;font-size:1.12rem}
+.badge{color:#fff;padding:3px 10px;border-radius:6px;font-weight:700;font-size:.72rem;letter-spacing:.03em}
+.status{color:#8b949e;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+.fid{color:#58a6ff}
+.meta{color:#8b949e;font-size:.85rem;margin:8px 0}
+.loc{margin:6px 0;font-size:.9rem}
+.block{margin:10px 0}
+.block b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:#8b949e;margin-bottom:3px}
+pre{background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:10px;overflow:auto;
+white-space:pre-wrap;word-break:break-word;font-size:.82rem}
+.chain p{margin:0;color:#ffa657}
+.fix p{margin:0;color:#7ee787}
+.poc{font-size:.9rem}
+.runtbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:.88rem}
+.runtbl th,.runtbl td{text-align:left;padding:6px 10px;border-bottom:1px solid #21262d}
+.runtbl th{color:#8b949e}
+footer{margin-top:40px;color:#6b7280;font-size:.8rem;border-top:1px solid #21262d;padding-top:14px}
+@media(prefers-color-scheme:light){body{background:#fff;color:#1f2328}.card{background:#f6f8fa}
+pre{background:#f6f8fa}.sub,.meta,.status,.runtbl th{color:#57606a}}
+</style></head>
+<body><div class="wrap">
+<header>
+<h1>redteam report</h1>
+<div class="sub">Target: <code>http://127.0.0.1:8099</code> &middot; 2026-12-12T00:10:00Z</div>
+</header>
+<div class="pills"><span class="pill" style="background:#d4572a">3 HIGH</span><span class="pill" style="background:#c08a1e">2 MEDIUM</span><span class="pill" style="background:#3f7fae">2 LOW</span></div>
+<h2>Findings</h2>
+<article class="card" style="--sev:#d4572a">
+<div class="chead">
+<span class="badge" style="background:#d4572a">HIGH</span>
+<span class="status">VULN</span>
+<code class="fid">FRG-7</code>
+<h3>CORS reflects any Origin with credentials</h3>
+</div>
+<p class="meta">CVSS <b>7.4</b> &middot; <code>CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N</code> &middot; OWASP A05 &middot; CWE-942 &middot; evidence: live</p>
+<p class="loc"><b>Location:</b> <code>http://127.0.0.1:8099/</code></p>
+<div class="block"><b>Evidence</b><pre>Request with Origin: https://evil.com is answered with Access-Control-Allow-Origin: https://evil.com and Access-Control-Allow-Credentials: true.</pre></div>
+<div class="block fix"><b>Fix</b><p>Use an explicit origin allowlist; never reflect arbitrary Origin; never &#x27;*&#x27; with credentials. docs/FIXES.md#frg</p></div>
+</article>
+<article class="card" style="--sev:#d4572a">
+<div class="chead">
+<span class="badge" style="background:#d4572a">HIGH</span>
+<span class="status">VULN</span>
+<code class="fid">AUTHZ-1</code>
+<h3>IDOR: any note readable by id with no ownership check</h3>
+</div>
+<p class="meta">CVSS <b>6.5</b> &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N</code> &middot; OWASP API1 &middot; CWE-639 &middot; evidence: live</p>
+<p class="loc"><b>Location:</b> <code>http://127.0.0.1:8099/api/note?id={id}</code></p>
+<div class="block"><b>Evidence</b><pre>GET /api/note?id=2 returns {&quot;owner&quot;:&quot;bob&quot;,&quot;text&quot;:&quot;bob&#x27;s SECRET recovery phrase&quot;} without any auth; enumerating id=1..3 dumps every user&#x27;s note.</pre></div>
+<div class="block chain"><b>Chain</b><p>AUTHZ-1 on /api/note &rarr; enumerate id=1..3 &rarr; dumped 3 users&#x27; private notes incl. a recovery phrase</p></div>
+<p class="poc"><b>PoC:</b> <code>examples/live-demo/poc/AUTHZ-1.sh</code></p>
+<div class="block fix"><b>Fix</b><p>Scope the lookup to the authenticated user and check ownership server-side. docs/FIXES.md#authz</p></div>
+</article>
+<article class="card" style="--sev:#d4572a">
+<div class="chead">
+<span class="badge" style="background:#d4572a">HIGH</span>
+<span class="status">VULN</span>
+<code class="fid">XSS-1</code>
+<h3>Reflected XSS in /hello?name=</h3>
+</div>
+<p class="meta">CVSS <b>6.1</b> &middot; <code>CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N</code> &middot; OWASP A03 &middot; CWE-79 &middot; evidence: live</p>
+<p class="loc"><b>Location:</b> <code>http://127.0.0.1:8099/hello?name={x}</code></p>
+<div class="block"><b>Evidence</b><pre>GET /hello?name=&lt;script&gt;alert(1)&lt;/script&gt; reflects the payload unescaped into the HTML body.</pre></div>
+<p class="poc"><b>PoC:</b> <code>examples/live-demo/poc/XSS-1.py</code></p>
+<div class="block fix"><b>Fix</b><p>Output-encode user input; use template auto-escaping; add a strict CSP. docs/FIXES.md#xss</p></div>
+</article>
+<article class="card" style="--sev:#c08a1e">
+<div class="chead">
+<span class="badge" style="background:#c08a1e">MEDIUM</span>
+<span class="status">VULN</span>
+<code class="fid">CFG-6</code>
+<h3>Open redirect in /go?url=</h3>
+</div>
+<p class="meta">CVSS <b>4.7</b> &middot; <code>CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:N/A:N</code> &middot; OWASP A05 &middot; CWE-601 &middot; evidence: live</p>
+<p class="loc"><b>Location:</b> <code>http://127.0.0.1:8099/go?url={x}</code></p>
+<div class="block"><b>Evidence</b><pre>GET /go?url=//evil.com responds 302 Location: //evil.com (off-site redirect from raw user input).</pre></div>
+<div class="block fix"><b>Fix</b><p>Allowlist redirect targets; reject absolute/protocol-relative URLs. docs/FIXES.md#cfg</p></div>
+</article>
+<article class="card" style="--sev:#c08a1e">
+<div class="chead">
+<span class="badge" style="background:#c08a1e">MEDIUM</span>
+<span class="status">VULN</span>
+<code class="fid">CFG-1</code>
+<h3>Missing security headers</h3>
+</div>
+<p class="meta">CVSS <b>3.1</b> &middot; <code>CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N</code> &middot; OWASP A05 &middot; CWE-693 &middot; evidence: live</p>
+<p class="loc"><b>Location:</b> <code>http://127.0.0.1:8099/</code></p>
+<div class="block"><b>Evidence</b><pre>Responses carry no Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options, Referrer-Policy or Permissions-Policy.</pre></div>
+<div class="block fix"><b>Fix</b><p>Add CSP (nonce-based), HSTS, nosniff, Referrer-Policy, Permissions-Policy. docs/FIXES.md#cfg</p></div>
+</article>
+<article class="card" style="--sev:#3f7fae">
+<div class="chead">
+<span class="badge" style="background:#3f7fae">LOW</span>
+<span class="status">VULN</span>
+<code class="fid">CFG-9</code>
+<h3>Verbose error leaks a stack trace</h3>
+</div>
+<p class="meta">CVSS <b>5.3</b> &middot; <code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N</code> &middot; OWASP A05 &middot; CWE-209 &middot; evidence: live</p>
+<p class="loc"><b>Location:</b> <code>http://127.0.0.1:8099/boom</code></p>
+<div class="block"><b>Evidence</b><pre>GET /boom returns a full Python traceback in the response body.</pre></div>
+<div class="block fix"><b>Fix</b><p>Return a generic error to clients; log details server-side only. docs/FIXES.md#cfg</p></div>
+</article>
+<article class="card" style="--sev:#3f7fae">
+<div class="chead">
+<span class="badge" style="background:#3f7fae">LOW</span>
+<span class="status">VULN</span>
+<code class="fid">CFG-2</code>
+<h3>Stack/version disclosure</h3>
+</div>
+<p class="meta">CVSS <b>3.7</b> &middot; <code>CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N</code> &middot; OWASP A05 &middot; CWE-200 &middot; evidence: live</p>
+<p class="loc"><b>Location:</b> <code>http://127.0.0.1:8099/</code></p>
+<div class="block"><b>Evidence</b><pre>Server: VulnDemo/1.0 and X-Powered-By: ExpressVuln 4.0 headers reveal the stack.</pre></div>
+<div class="block fix"><b>Fix</b><p>Remove/obfuscate Server and X-Powered-By headers. docs/FIXES.md#cfg</p></div>
+</article>
+<h2>Also ran (not issues)</h2><table class="runtbl"><thead><tr><th>ID</th><th>Status</th><th>Check</th></tr></thead><tbody><tr><td><code>CFG-5</code></td><td>SAFE</td><td>Unsafe HTTP methods</td></tr></tbody></table>
+<footer>Generated by redteam. A finding is proven, not guessed. This report never claims a
+system is "100% secure" — only what was tested and what was not.</footer>
+</div></body></html>

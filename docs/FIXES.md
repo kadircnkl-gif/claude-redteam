@@ -116,3 +116,46 @@ over a hand-rolled one.
   encrypted store (SQLCipher) — never plain `localStorage`/AsyncStorage.
 - Validate deep-link / QR / intent params before acting; don't auto-trust them.
 - Re-check every authorization server-side; never trust a client-sent role/price/flag.
+
+## NET — Network & host
+- Close/ firewall every port that doesn't need to be public; never expose DB/Redis/Elastic/
+  SMB/management ports to untrusted networks — bind to localhost or a private subnet + auth.
+- Enforce modern TLS per service (TLS 1.2+, strong ciphers, valid certs, HSTS).
+- Disable SNMP public community strings, SMB null sessions, DNS zone transfers to the world.
+- Remove dangling DNS records; deprovision the record when you tear down the backend
+  (prevents subdomain takeover). Publish strict SPF, DKIM and DMARC (`p=reject`).
+- Patch network appliances/services to non-CVE versions; strip version banners.
+
+## AD — Identity, internal & lateral (defense)
+- Require SMB signing; disable LLMNR/NBT-NS/mDNS where not needed.
+- Strong, unique service-account passwords + gMSA; monitor for Kerberoast/AS-REP requests.
+- Least-privilege: minimize who can reach Tier-0/Domain Admin; audit attack paths regularly.
+- Rotate and scope cloud keys/tokens; deny broad role assumption; alert on new role use.
+- Lockout + throttling to blunt password spray; MFA everywhere.
+
+## SMUG — Request smuggling, desync & cache
+- Make front-end and back-end agree on request parsing; reject ambiguous
+  Content-Length + Transfer-Encoding; prefer HTTP/2 end-to-end, disable downgrade.
+- Normalize/duplicate-header handling at the edge; drop malformed requests.
+- Key the cache on every input that changes the response; never cache authenticated or
+  per-user responses; mark them `Cache-Control: private, no-store`.
+
+## LLM — AI / LLM applications
+- Treat all model input as untrusted, including fetched/RAG content (indirect injection);
+  never let the model's output reach HTML/SQL/shell without the same escaping you'd use for
+  any user input (LLM-5).
+- Least agency: gate every tool/action the model can trigger behind explicit authorization
+  and server-side checks; no money/email/file/shell action on the model's say-so alone (LLM-6).
+- Don't put secrets or other users' data in the context window; segment per-user retrieval.
+- Rate-limit and cap context/tokens to bound DoS and cost (LLM-7); sign/verify models and
+  datasets; vet plugins (LLM-9). Validate and sanitize RAG sources (LLM-8).
+- Keep guardrails server-side and defense-in-depth; assume any single filter is bypassable.
+
+## CICD — CI/CD & pipeline
+- Never run untrusted code with secrets: avoid `pull_request_target` + checkout of a fork;
+  use least-privilege `GITHUB_TOKEN`, no secrets on forked-PR workflows (CICD-2/5).
+- Pin actions and base images by SHA, not a mutable tag (CICD-4); verify provenance.
+- Isolate/ephemeral self-hosted runners; never share them with public forks (CICD-3).
+- Scope OIDC cloud trust to a specific repo+branch+environment; no wildcard subjects (CICD-6).
+- Enforce branch protection and required checks; review pipeline-as-code changes like prod code.
+- Scan the build for dependency confusion and poisoned artifacts/caches (CICD-7).

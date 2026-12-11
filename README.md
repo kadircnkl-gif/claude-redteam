@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
-![techniques: 150+](https://img.shields.io/badge/techniques-150%2B-f85149)
+![techniques: 180+](https://img.shields.io/badge/techniques-180%2B-f85149)
 ![families: 16](https://img.shields.io/badge/families-16-orange)
 ![mapped to OWASP Top 10](https://img.shields.io/badge/mapped%20to-OWASP%20Top%2010-1f6feb)
 ![authorized-only](https://img.shields.io/badge/scope-authorized--only-d29922)
@@ -20,9 +20,9 @@
 **you own or are authorized to test** — a web app, API, backend, mobile/desktop client,
 CLI, library or service, in any language or stack — and it will fingerprint the target,
 map the attack surface, and attack the things **every system has in common** using a
-**150+ technique catalog** across 16 families. When it finds a hole it chains and
+**180+ technique catalog** across 21 families. When it finds a hole it chains and
 escalates to prove the real impact, then reports each result as `VULN / SAFE / RESIDUAL /
-UNTESTED` with evidence and a concrete fix.
+UNTESTED` with evidence, a CVSS score, a re-runnable PoC and a concrete fix.
 
 It is model-driven: there is no binary to compile and no fixed script. The agent
 *reasons* about your specific target — reads your code, discovers your endpoints, writes
@@ -55,28 +55,40 @@ repeatable probes — instead of running the same canned scan everywhere.
 
 ## Features
 
-- **16 universal attack families, 150+ stable technique IDs** — mapped to the OWASP Web
-  Top 10 and API Top 10. See [`docs/CATALOG.md`](docs/CATALOG.md).
+- **21 universal attack families, 180+ stable technique IDs** — mapped to the OWASP Web,
+  API, LLM and CI/CD Top 10s. See [`docs/CATALOG.md`](docs/CATALOG.md) and the full
+  attacker playbook in [`docs/ATTACK-SURFACES.md`](docs/ATTACK-SURFACES.md).
+- **Autonomous adversary** — charts its own attack path like a real attacker: forms a
+  hypothesis, tests it, lets each result pick the next target. Full-sweep ("carnage") mode
+  runs every applicable family **and** every installed tool in one pass.
+- **Drives real scanners** — nmap, nuclei, sqlmap, semgrep, trivy, gitleaks, osv-scanner,
+  nikto, testssl — with safe, target-scoped flags (`redteam-toolbox` + `scripts/tool_scan.py`).
+- **Proof, not guesses** — writes a re-runnable PoC per finding and confirms it reproduces
+  twice (`redteam-repro` + `scripts/verify_poc.py`), then scores it with CVSS 3.1
+  (`scripts/cvss.py`). This keeps false-positives out, validator-style.
 - **Stack-agnostic recon** — detects the framework/language from manifests, enumerates
   routes/GraphQL/OpenAPI, finds trust boundaries and dangerous sinks.
 - **Attacker mindset** — doesn't stop at one bug; chains footholds (reflected value →
   stored XSS → session theft → account takeover; IDOR → enumerate → dump; SSRF → cloud
   metadata → credentials) to prove worst-case impact, within your authorized scope.
+- **Demonstrate, don't detonate** — proves it *could* read every record, wipe the DB or
+  own the host (reads one row, writes one marker, assumes one role); never actually steals,
+  destroys or DoSes, and only ever inside the authorized scope.
 - **Honest reporting** — never says "100% secure", never marks SAFE for a check that did
   not run, and always lists what it could *not* test (things needing a real deploy, a
   device, an external service, or a human cryptographer).
 - **Repeatable** — turns each new attack into a script/test with a stable ID so a fixed
   bug can't silently come back.
 
-### The 16 families
+### The 21 families
 
 | Family | Focus | OWASP |
 |--------|-------|-------|
 | `RECON` | Fingerprinting, endpoint & secret discovery | — |
-| `AUTHN` | Authentication, MFA, OAuth, JWT | A07 |
+| `AUTHN` | Authentication, MFA, OAuth/OIDC, JWT, passkeys | A07 |
 | `AUTHZ` | IDOR/BOLA, privilege escalation, mass assignment | A01 / API1,5 |
 | `INJ` | SQL/NoSQL/command/SSTI/XXE/deserialization | A03 |
-| `XSS` | Reflected/stored/DOM XSS, CSP, clickjacking | A03 |
+| `XSS` | Reflected/stored/DOM XSS, DOM clobbering, CSP | A03 |
 | `FRG` | CSRF & SSRF (incl. cloud metadata), CORS | A10 |
 | `CRY` | TLS config, weak crypto, secrets, randomness | A02 |
 | `SES` | Session & token management | A07 |
@@ -86,8 +98,13 @@ repeatable probes — instead of running the same canned scan everywhere.
 | `FILE` | Path traversal, upload, LFI/RFI, zip-slip | A01/A03 |
 | `LOGIC` | Business logic, races, price/workflow tampering | — |
 | `INF` | Cloud metadata, containers, exposed services | A05 |
-| `SUP` | Dependency audit, leaked secrets, CI/CD | A06 |
+| `SUP` | Dependency audit, leaked secrets | A06 |
 | `CLI` | Client-side storage, mobile keystore, deep links | — |
+| `NET` | Ports/services, TLS, DNS, subdomain takeover | A05 |
+| `AD` | Identity, internal & lateral movement (lab only) | — |
+| `SMUG` | Request smuggling, desync, cache poisoning | A05/A06 |
+| `LLM` | AI/LLM apps: prompt injection, insecure tool use | LLM Top 10 |
+| `CICD` | Pipeline attacks: PPE, OIDC trust, runner takeover | CICD Top 10 |
 
 ## Install
 
@@ -141,6 +158,18 @@ You can also invoke it directly as a subagent (`subagent_type: "redteam"`).
 The full behaviour lives in [`agents/redteam.md`](agents/redteam.md); the full technique
 catalog in [`docs/CATALOG.md`](docs/CATALOG.md).
 
+## Full-sweep ("carnage") mode
+
+Point it at an authorized target and it runs autonomously — charting its own attack path,
+driving every installed scanner, chaining each hole, verifying it with a PoC and scoring it
+with CVSS, across all 21 families in one pass.
+
+![full-sweep demo](docs/full-sweep.gif)
+
+> It proves it *could* dump every record or own the host — by reading one row, writing one
+> marker, assuming one role — and never actually steals, destroys or DoSes anything. Full
+> force up to the point of harm, only inside your authorized scope.
+
 ## Learns as it works
 
 redteam keeps a **knowledge base** of generalized vulnerability patterns. It **recalls**
@@ -159,11 +188,16 @@ scans more efficiently:
 
 | Capability | What it gives you |
 |------------|-------------------|
-| **Quick repo scan** (`skills/redteam-repo-scan`) | Fast, no-running-target pass: committed secrets, vulnerable deps, static sinks. The highest-value check for most repos — ask Claude to "scan this repo". |
-| **Standard reports** (`skills/redteam-report`) | `findings.json` (schema in `templates/`) → **SARIF** for GitHub's Security tab (`scripts/to_sarif.py`) → a Markdown report (`templates/report.md`). |
+| **Full-sweep ("carnage") mode** | Autonomous: runs every applicable family **and** every installed tool against the authorized target in one pass, chains each hole, PoC-verifies and CVSS-scores it. |
+| **Real-scanner adapters** (`skills/redteam-toolbox`, `scripts/tool_scan.py`) | Drives nmap, nuclei, sqlmap, semgrep, trivy, gitleaks, osv-scanner, nikto, testssl with safe, target-scoped flags; folds output into `findings.json`. |
+| **PoC + reproduce gate** (`skills/redteam-repro`, `scripts/verify_poc.py`) | A minimal re-runnable PoC per finding, confirmed twice before it's a VULN — keeps false-positives out. |
+| **CVSS + HTML report** (`scripts/cvss.py`, `scripts/to_html.py`) | Every finding scored (CVSS 3.1) and rolled into a styled, shareable HTML report. |
+| **Quick repo scan** (`skills/redteam-repo-scan`) | Fast, no-running-target pass: committed secrets, vulnerable deps, static sinks. Ask Claude to "scan this repo". |
+| **Standard reports** (`skills/redteam-report`) | `findings.json` (schema in `templates/`) → **SARIF** for GitHub's Security tab (`scripts/to_sarif.py`) → HTML → Markdown. |
 | **Remediation library** ([`docs/FIXES.md`](docs/FIXES.md)) | A concrete, stack-aware fix for every family — each finding links to it. Finds *and* helps close bugs. |
-| **Knowledge base** ([`knowledge/`](knowledge/)) | Generalized vuln patterns (class → proven fix → escalation) the agent **recalls before** a scan and **grows after** one — so it gets smarter the more it's used. Sanitized only: never stores secrets, real targets, or PII. |
-| **Safe lab** ([`examples/`](examples/)) | One-command OWASP Juice Shop target + a sample report, to try redteam in 2 minutes. |
+| **Knowledge base** ([`knowledge/`](knowledge/)) | Generalized vuln patterns the agent **recalls before** a scan and **grows after** one — smarter the more it's used. Sanitized only: never secrets, real targets, or PII. |
+| **Attacker playbook** ([`docs/ATTACK-SURFACES.md`](docs/ATTACK-SURFACES.md)) | Recon → foothold → escalation → lateral → impact, surface by surface, tied to technique IDs. |
+| **Safe lab + real run** ([`examples/`](examples/)) | One-command OWASP Juice Shop target, plus a real end-to-end run in [`examples/live-demo/`](examples/live-demo/) (findings, SARIF, HTML, PoCs). |
 | **CI workflow** (`.github/workflows/redteam-scan.yml`) | Runs the secret + dependency layers on every PR and uploads SARIF automatically. |
 
 ### Scan your own repo (no target needed)
