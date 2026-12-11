@@ -1,0 +1,20 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Scan output / local scratch (never commit findings or evidence)
+*.log
+reports/
+out/
+scratch/
+tmp/
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key

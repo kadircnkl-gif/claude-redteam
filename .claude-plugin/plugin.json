@@ -1,0 +1,20 @@
+{
+  "name": "redteam",
+  "version": "0.1.0",
+  "description": "Universal, authorized-only penetration-testing subagent for Claude Code. Fingerprints any target you own or are authorized to test and attacks the surfaces every system shares (auth, authz/IDOR, injection, XSS, SSRF/CSRF, crypto/TLS, sessions, API, DoS, misconfig, files, business logic, infra/cloud, supply chain, client-side) with a 150+ technique catalog, then reports VULN/SAFE/RESIDUAL/UNTESTED with evidence and a fix.",
+  "keywords": [
+    "security",
+    "pentest",
+    "redteam",
+    "owasp",
+    "appsec",
+    "vulnerability",
+    "agent"
+  ],
+  "author": {
+    "name": "claude-redteam contributors"
+  },
+  "homepage": "https://github.com/your-org/claude-redteam",
+  "repository": "https://github.com/your-org/claude-redteam",
+  "license": "MIT"
+}
