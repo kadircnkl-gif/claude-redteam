@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [0.2.0] — 2026-12-12
 
 ### Added
 - **Quick repo-scan skill** (`redteam-repo-scan`): fast, no-live-target pass for secrets,
@@ -18,6 +18,13 @@ All notable changes to this project are documented here. Format loosely follows
   findings JSON, SARIF and Markdown report.
 - **CI workflow** (`.github/workflows/redteam-scan.yml`): gitleaks + osv-scanner, SARIF upload.
 - Agent wired to consult the knowledge base in recon and grow it on capture.
+- **"Learns as it works" demo** (`docs/learning.gif`) illustrating the knowledge-base loop.
+- **Real live-run example** (`examples/live-demo/`): a zero-dependency vulnerable target
+  (`vulnapp.py`) scanned end-to-end — real findings, SARIF and report (7 VULN, incl. an
+  IDOR → data-dump chain).
+
+### Changed
+- CI actions bumped (`checkout@v5`, `upload-sarif@v4`) to clear Node 20 deprecations.
 
 ## [0.1.0] — 2026-12-11
 
