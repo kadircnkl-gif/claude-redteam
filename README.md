@@ -76,7 +76,7 @@ repeatable probes — instead of running the same canned scan everywhere.
 
 ```bash
 # From your own fork/clone, add it as a local plugin marketplace:
-/plugin marketplace add your-org/claude-redteam
+/plugin marketplace add kadircnkl-gif/claude-redteam
 /plugin install redteam@claude-redteam
 ```
 
