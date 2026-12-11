@@ -141,6 +141,17 @@ You can also invoke it directly as a subagent (`subagent_type: "redteam"`).
 The full behaviour lives in [`agents/redteam.md`](agents/redteam.md); the full technique
 catalog in [`docs/CATALOG.md`](docs/CATALOG.md).
 
+## Learns as it works
+
+redteam keeps a **knowledge base** of generalized vulnerability patterns. It **recalls**
+what it has seen before a scan and **saves** (sanitized) what it learns after one — so the
+same class of bug is fixed instantly next time, in any project, without re-deriving it.
+
+![learning demo](docs/learning.gif)
+
+> _It never stores secrets, real target names, or PII — only the generalized
+> class → proven fix → escalation. See [`knowledge/`](knowledge/)._
+
 ## What's in the box
 
 More than a single agent — a set of capabilities Claude loads on demand so it analyzes and
