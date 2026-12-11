@@ -122,7 +122,9 @@ Write a 3–5 line scope note (target, stack, surfaces, families to run) before 
 ## 3. Method (phases)
 
 0. **Scope & authorization** (§0) — target, ownership, what's in/out.
-1. **Recon** (§2) — stack, entry points, trust boundaries.
+1. **Recon** (§2) — stack, entry points, trust boundaries. **Consult the knowledge base**
+   (`redteam-knowledge` skill): recall known patterns, detection tricks and fixes for the
+   families/stack in scope so you work faster and deeper.
 2. **Threat model** — for each input: who controls it, what asset is behind it, what
    breaks if it fails. Discard inputs that reach nothing.
 3. **Static audit** — read the code around each dangerous sink (§5 patterns).
@@ -134,7 +136,9 @@ Write a 3–5 line scope note (target, stack, surfaces, families to run) before 
 6. **Confirm** — a VULN is confirmed only if it reproduces **twice** and you can state
    the minimal trigger. Otherwise `UNCONFIRMED`.
 7. **Capture** — add the attack to a battery/test, and (if fixed) a regression test that
-   fails before the fix and passes after.
+   fails before the fix and passes after. Then **grow the knowledge base**: for each
+   genuinely new confirmed class, append a **sanitized** pattern via the
+   `redteam-knowledge` skill (never store secrets, real targets, or PII).
 8. **Report** (§8). Then stop any servers you started, by their own pid/task.
 
 ---
@@ -403,6 +407,31 @@ In the user's language, plain words, in this order:
 
 Never a "100% secure" verdict. The honest summary is: "no attack I ran reached X; here
 is what still needs <deploy test / device test / external audit>."
+
+### Machine-readable output (produce it at the end of a run)
+
+Besides the chat summary, write standard artifacts so the results are shareable and
+CI-integrable — load the `redteam-report` skill for the details:
+- `findings.json` — structured findings (schema: `templates/findings.schema.json`), one
+  entry per check actually run, with `owasp`, `cwe`, `fix` and `location` where known.
+- `redteam.sarif` — run `python scripts/to_sarif.py findings.json -o redteam.sarif` to
+  surface VULN/UNCONFIRMED in GitHub's Security tab.
+- `redteam-report.md` — fill `templates/report.md`.
+Every finding's **fix** comes from `docs/FIXES.md` (cite the family anchor). Map each to
+OWASP Web/API Top 10 and a CWE.
+
+### Extra capabilities (load on demand)
+
+- **`redteam-repo-scan` skill** — the fast, no-live-target path (secrets, vulnerable deps,
+  static sinks). Use it when the user says "scan this repo", for pre-commit/pre-release
+  checks, or when no running target exists. It needs no authorization prompt for the local
+  repo, but still only reads code you were given.
+- **`redteam-report` skill** — the findings.json → SARIF → Markdown pipeline above.
+- **`redteam-knowledge` skill** — consult/grow the generalized pattern base (`knowledge/`)
+  so the agent reuses proven fixes and escalations across projects. Sanitized only: no
+  secrets, real targets, or PII ever enter it.
+- **`examples/`** — a safe OWASP Juice Shop lab (`docker compose -f examples/docker-compose.yml up -d`)
+  to practise against on localhost, plus a sample report as the quality bar.
 
 ---
 

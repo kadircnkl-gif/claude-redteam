@@ -1,0 +1,93 @@
+[
+  {
+    "id": "AUTHZ-1",
+    "family": "AUTHZ",
+    "pattern": "An object is fetched by an id taken from the request without an ownership/tenant check.",
+    "where_it_shows": ["REST /resource/{id}", "GraphQL node(id)", "?userId= in query"],
+    "stacks": ["express", "django-drf", "rails", "spring", "laravel"],
+    "detection": "Request another user's object id with your own session; if it returns their data, it's IDOR/BOLA.",
+    "escalation": "Enumerate ids -> bulk data dump; combine with an auth bypass for admin-wide read.",
+    "fix_ref": "docs/FIXES.md#authz",
+    "cwe": "CWE-639",
+    "owasp": "API1",
+    "seen_count": 1
+  },
+  {
+    "id": "INJ-1",
+    "family": "INJ",
+    "pattern": "User input concatenated into a SQL query, allowing authentication bypass or data read.",
+    "where_it_shows": ["login forms", "search", "filter/sort params"],
+    "stacks": ["node-raw-sql", "php-mysqli", "python-raw", "any ORM .raw()"],
+    "detection": "A tautology in a login field (e.g. OR 1=1 comment) logs in without a password, or boolean/time-based differences appear.",
+    "escalation": "Login bypass -> admin session -> read all users/orders; blind extraction of other tables.",
+    "fix_ref": "docs/FIXES.md#inj",
+    "cwe": "CWE-89",
+    "owasp": "A03",
+    "seen_count": 1
+  },
+  {
+    "id": "AUTHN-8",
+    "family": "AUTHN",
+    "pattern": "JWT verification accepts alg:none or confuses HS/RS, letting a token be forged.",
+    "where_it_shows": ["Bearer-token APIs", "session cookies holding a JWT"],
+    "stacks": ["node-jsonwebtoken", "python-pyjwt", "java-jjwt"],
+    "detection": "Re-sign a token with alg:none (or the public key as an HS secret); if accepted, verification is broken.",
+    "escalation": "Forge an admin token -> full account takeover of any user.",
+    "fix_ref": "docs/FIXES.md#authn",
+    "cwe": "CWE-347",
+    "owasp": "A07",
+    "seen_count": 1
+  },
+  {
+    "id": "FRG-4",
+    "family": "FRG",
+    "pattern": "A server-side fetch takes a user-supplied URL and can reach cloud metadata.",
+    "where_it_shows": ["webhook/url import", "image/avatar proxy", "pdf/screenshot render"],
+    "stacks": ["any server that fetches a user URL"],
+    "detection": "Point the URL at the cloud metadata address range; if the response returns metadata, it's SSRF to IMDS.",
+    "escalation": "SSRF -> IMDS -> temporary IAM credentials -> lateral movement in the cloud account.",
+    "fix_ref": "docs/FIXES.md#frg",
+    "cwe": "CWE-918",
+    "owasp": "A10",
+    "seen_count": 1
+  },
+  {
+    "id": "XSS-2",
+    "family": "XSS",
+    "pattern": "User content stored then rendered without escaping or sanitization.",
+    "where_it_shows": ["profile/bio", "comments/reviews", "filenames", "search echo"],
+    "stacks": ["any template that renders raw HTML", "innerHTML/v-html/dangerouslySetInnerHTML"],
+    "detection": "Store a benign HTML/script marker; if it executes or renders as HTML on display, it's stored XSS.",
+    "escalation": "Stored XSS -> steal session/token of any viewer -> account takeover; worm across users.",
+    "fix_ref": "docs/FIXES.md#xss",
+    "cwe": "CWE-79",
+    "owasp": "A03",
+    "seen_count": 1
+  },
+  {
+    "id": "LOGIC-3",
+    "family": "LOGIC",
+    "pattern": "A limited action (redeem, spend, apply coupon) isn't idempotent, so concurrent requests double it.",
+    "where_it_shows": ["checkout/pay", "coupon/voucher redeem", "points/credits transfer"],
+    "stacks": ["any non-transactional write path"],
+    "detection": "Fire the same request many times concurrently; if the effect applies more than once, it's a race/TOCTOU.",
+    "escalation": "Double-spend or multi-redeem -> financial loss; drain balances.",
+    "fix_ref": "docs/FIXES.md#logic",
+    "cwe": "CWE-367",
+    "owasp": "A04",
+    "seen_count": 1
+  },
+  {
+    "id": "SUP-2",
+    "family": "SUP",
+    "pattern": "A secret (API key, token, private key) is committed to the repo or its history.",
+    "where_it_shows": ["config files", ".env committed", "test fixtures", "CI files"],
+    "stacks": ["any"],
+    "detection": "A secret scanner (gitleaks/trufflehog) or an entropy/keyword grep flags a live-looking credential.",
+    "escalation": "Leaked key -> access to the backing service (cloud/db/payment) -> data or money.",
+    "fix_ref": "docs/FIXES.md#sup",
+    "cwe": "CWE-798",
+    "owasp": "A06",
+    "seen_count": 1
+  }
+]

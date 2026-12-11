@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/kadircnkl-gif/claude-redteam/knowledge/patterns.schema.json",
+  "title": "redteam knowledge pattern",
+  "description": "A generalized, sanitized vulnerability pattern. Must never contain secrets, real target identifiers, PII, or weaponized exploit payloads.",
+  "type": "object",
+  "required": ["id", "family", "pattern", "detection", "fix_ref"],
+  "properties": {
+    "id": { "type": "string", "description": "Catalog id, e.g. AUTHZ-1." },
+    "family": { "type": "string", "enum": ["RECON","AUTHN","AUTHZ","INJ","XSS","FRG","CRY","SES","API","DOS","CFG","FILE","LOGIC","INF","SUP","CLI"] },
+    "pattern": { "type": "string", "description": "The vulnerability class in one sentence." },
+    "where_it_shows": { "type": "array", "items": { "type": "string" }, "description": "Generic surfaces, e.g. 'REST /resource/{id}'." },
+    "stacks": { "type": "array", "items": { "type": "string" }, "description": "Frameworks where it commonly appears." },
+    "detection": { "type": "string", "description": "How to confirm it — a heuristic, not a weaponized payload." },
+    "escalation": { "type": "string", "description": "Typical chain to an asset, generalized." },
+    "fix_ref": { "type": "string", "description": "Anchor into docs/FIXES.md, e.g. docs/FIXES.md#authz." },
+    "cwe": { "type": "string" },
+    "owasp": { "type": "string" },
+    "seen_count": { "type": "integer", "description": "How many times this class has been confirmed; bump on recurrence." }
+  },
+  "additionalProperties": false
+}

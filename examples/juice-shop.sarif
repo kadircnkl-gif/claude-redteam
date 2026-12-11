@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "redteam",
+          "informationUri": "https://github.com/kadircnkl-gif/claude-redteam",
+          "version": "0.1.0",
+          "rules": [
+            {
+              "id": "INJ-1",
+              "name": "SQL injection in login bypasses authentication",
+              "shortDescription": {
+                "text": "SQL injection in login bypasses authentication"
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#inj",
+              "properties": {
+                "owasp": "A03",
+                "cwe": "CWE-89",
+                "family": "INJ"
+              }
+            },
+            {
+              "id": "AUTHZ-1",
+              "name": "IDOR: read another user's basket",
+              "shortDescription": {
+                "text": "IDOR: read another user's basket"
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#authz",
+              "properties": {
+                "owasp": "API1",
+                "cwe": "CWE-639",
+                "family": "AUTHZ"
+              }
+            },
+            {
+              "id": "XSS-2",
+              "name": "Stored XSS via product review / search reflected in DOM",
+              "shortDescription": {
+                "text": "Stored XSS via product review / search reflected in DOM"
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#xss",
+              "properties": {
+                "owasp": "A03",
+                "cwe": "CWE-79",
+                "family": "XSS"
+              }
+            },
+            {
+              "id": "AUTHN-8",
+              "name": "JWT accepted with alg:none / weak secret",
+              "shortDescription": {
+                "text": "JWT accepted with alg:none / weak secret"
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#authn",
+              "properties": {
+                "owasp": "A07",
+                "cwe": "CWE-347",
+                "family": "AUTHN"
+              }
+            },
+            {
+              "id": "CFG-1",
+              "name": "Missing security headers",
+              "shortDescription": {
+                "text": "Missing security headers"
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#cfg",
+              "properties": {
+                "owasp": "A05",
+                "cwe": "CWE-693",
+                "family": "CFG"
+              }
+            },
+            {
+              "id": "SUP-1",
+              "name": "Known-vulnerable frontend dependencies",
+              "shortDescription": {
+                "text": "Known-vulnerable frontend dependencies"
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#sup",
+              "properties": {
+                "owasp": "A06",
+                "cwe": "CWE-1104",
+                "family": "SUP"
+              }
+            },
+            {
+              "id": "CFG-9",
+              "name": "Verbose error leaks stack trace",
+              "shortDescription": {
+                "text": "Verbose error leaks stack trace"
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#cfg",
+              "properties": {
+                "owasp": "A05",
+                "cwe": "CWE-209",
+                "family": "CFG"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "INJ-1",
+          "level": "error",
+          "message": {
+            "text": "POST /rest/user/login with email \"' OR 1=1--\" logs in as the first user (admin) without a password"
+          },
+          "properties": {
+            "security-severity": "9.5",
+            "status": "VULN",
+            "severity": "CRITICAL",
+            "owasp": "A03",
+            "cwe": "CWE-89",
+            "fix": "Use parameterized queries / the ORM; never concatenate input into SQL. See docs/FIXES.md#inj."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://localhost:3000/rest/user/login"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUTHZ-1",
+          "level": "error",
+          "message": {
+            "text": "GET /rest/basket/2 with user id 1's token returns user 2's basket contents"
+          },
+          "properties": {
+            "security-severity": "8.0",
+            "status": "VULN",
+            "severity": "HIGH",
+            "owasp": "API1",
+            "cwe": "CWE-639",
+            "fix": "Scope every object fetch by the authenticated user; check ownership server-side. docs/FIXES.md#authz."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://localhost:3000/rest/basket/{id}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "XSS-2",
+          "level": "error",
+          "message": {
+            "text": "<iframe src=javascript:alert(1)> stored and executed when the entry is rendered"
+          },
+          "properties": {
+            "security-severity": "8.0",
+            "status": "VULN",
+            "severity": "HIGH",
+            "owasp": "A03",
+            "cwe": "CWE-79",
+            "fix": "Escape on output / use framework auto-escaping; sanitize rich text with DOMPurify; ship a strict CSP. docs/FIXES.md#xss."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://localhost:3000/#/search"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUTHN-8",
+          "level": "error",
+          "message": {
+            "text": "A token re-signed with alg:none is accepted by authenticated endpoints"
+          },
+          "properties": {
+            "security-severity": "8.0",
+            "status": "VULN",
+            "severity": "HIGH",
+            "owasp": "A07",
+            "cwe": "CWE-347",
+            "fix": "Pin the algorithm (reject none), verify exp/aud/iss, use a strong rotated secret. docs/FIXES.md#authn."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://localhost:3000/rest/user/whoami"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CFG-1",
+          "level": "warning",
+          "message": {
+            "text": "No Content-Security-Policy, HSTS, or X-Content-Type-Options on responses"
+          },
+          "properties": {
+            "security-severity": "5.5",
+            "status": "VULN",
+            "severity": "MEDIUM",
+            "owasp": "A05",
+            "cwe": "CWE-693",
+            "fix": "Add CSP (nonce-based), HSTS, nosniff, Referrer-Policy, Permissions-Policy. docs/FIXES.md#cfg."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://localhost:3000/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SUP-1",
+          "level": "warning",
+          "message": {
+            "text": "Dependency audit flags multiple advisories in bundled JS libraries"
+          },
+          "properties": {
+            "security-severity": "5.5",
+            "status": "VULN",
+            "severity": "MEDIUM",
+            "owasp": "A06",
+            "cwe": "CWE-1104",
+            "fix": "Upgrade/patch flagged packages; enable Dependabot/Renovate. docs/FIXES.md#sup."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package-lock.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CFG-9",
+          "level": "note",
+          "message": {
+            "text": "A malformed request returns a full Node stack trace with file paths"
+          },
+          "properties": {
+            "security-severity": "3.0",
+            "status": "VULN",
+            "severity": "LOW",
+            "owasp": "A05",
+            "cwe": "CWE-209",
+            "fix": "Return generic errors in prod; log details server-side only. docs/FIXES.md#cfg."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://localhost:3000/rest/track-order/invalid"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "target": "http://localhost:3000",
+        "generated": "2026-12-11T20:00:00Z"
+      }
+    }
+  ]
+}

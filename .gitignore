@@ -18,3 +18,9 @@ tmp/
 !.env.example
 *.pem
 *.key
+
+# redteam local knowledge base (per-project, private)
+.redteam/
+findings.json
+redteam.sarif
+redteam-report.md

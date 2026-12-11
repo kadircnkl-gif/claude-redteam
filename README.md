@@ -141,6 +141,32 @@ You can also invoke it directly as a subagent (`subagent_type: "redteam"`).
 The full behaviour lives in [`agents/redteam.md`](agents/redteam.md); the full technique
 catalog in [`docs/CATALOG.md`](docs/CATALOG.md).
 
+## What's in the box
+
+More than a single agent — a set of capabilities Claude loads on demand so it analyzes and
+scans more efficiently:
+
+| Capability | What it gives you |
+|------------|-------------------|
+| **Quick repo scan** (`skills/redteam-repo-scan`) | Fast, no-running-target pass: committed secrets, vulnerable deps, static sinks. The highest-value check for most repos — ask Claude to "scan this repo". |
+| **Standard reports** (`skills/redteam-report`) | `findings.json` (schema in `templates/`) → **SARIF** for GitHub's Security tab (`scripts/to_sarif.py`) → a Markdown report (`templates/report.md`). |
+| **Remediation library** ([`docs/FIXES.md`](docs/FIXES.md)) | A concrete, stack-aware fix for every family — each finding links to it. Finds *and* helps close bugs. |
+| **Knowledge base** ([`knowledge/`](knowledge/)) | Generalized vuln patterns (class → proven fix → escalation) the agent **recalls before** a scan and **grows after** one — so it gets smarter the more it's used. Sanitized only: never stores secrets, real targets, or PII. |
+| **Safe lab** ([`examples/`](examples/)) | One-command OWASP Juice Shop target + a sample report, to try redteam in 2 minutes. |
+| **CI workflow** (`.github/workflows/redteam-scan.yml`) | Runs the secret + dependency layers on every PR and uploads SARIF automatically. |
+
+### Scan your own repo (no target needed)
+
+```
+/redteam scan this repo for secrets, vulnerable dependencies and risky code
+```
+
+Then turn the results into SARIF for the Security tab:
+
+```bash
+python scripts/to_sarif.py findings.json -o redteam.sarif
+```
+
 ## Contributing
 
 New techniques are welcome — give each a stable `<FAMILY>-N` id, map it to OWASP where it

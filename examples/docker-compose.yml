@@ -1,0 +1,16 @@
+# A safe, intentionally vulnerable target to practise redteam against — on localhost only.
+# OWASP Juice Shop is a deliberately insecure app meant exactly for this.
+#
+#   docker compose -f examples/docker-compose.yml up -d
+#   # then in Claude Code:  /redteam http://localhost:3000
+#   docker compose -f examples/docker-compose.yml down
+#
+# This binds to 127.0.0.1 so it is only reachable from your machine (redteam's
+# authorization gate treats loopback as in-scope). Do not expose it publicly.
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    container_name: redteam-juice-shop
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped

@@ -1,0 +1,111 @@
+{
+  "tool": "redteam",
+  "version": "0.1.0",
+  "target": "http://localhost:3000",
+  "generated": "2026-12-11T20:00:00Z",
+  "scope": { "authorized": true, "basis": "loopback" },
+  "findings": [
+    {
+      "id": "INJ-1",
+      "family": "INJ",
+      "title": "SQL injection in login bypasses authentication",
+      "status": "VULN",
+      "severity": "CRITICAL",
+      "evidence_level": "live",
+      "evidence": "POST /rest/user/login with email \"' OR 1=1--\" logs in as the first user (admin) without a password",
+      "owasp": "A03",
+      "cwe": "CWE-89",
+      "fix": "Use parameterized queries / the ORM; never concatenate input into SQL. See docs/FIXES.md#inj.",
+      "chain": ["INJ-1 login bypass", "admin session", "read all users and orders"],
+      "location": { "uri": "http://localhost:3000/rest/user/login" }
+    },
+    {
+      "id": "AUTHZ-1",
+      "family": "AUTHZ",
+      "title": "IDOR: read another user's basket",
+      "status": "VULN",
+      "severity": "HIGH",
+      "evidence_level": "live",
+      "evidence": "GET /rest/basket/2 with user id 1's token returns user 2's basket contents",
+      "owasp": "API1",
+      "cwe": "CWE-639",
+      "fix": "Scope every object fetch by the authenticated user; check ownership server-side. docs/FIXES.md#authz.",
+      "location": { "uri": "http://localhost:3000/rest/basket/{id}" }
+    },
+    {
+      "id": "XSS-2",
+      "family": "XSS",
+      "title": "Stored XSS via product review / search reflected in DOM",
+      "status": "VULN",
+      "severity": "HIGH",
+      "evidence_level": "live",
+      "evidence": "<iframe src=javascript:alert(1)> stored and executed when the entry is rendered",
+      "owasp": "A03",
+      "cwe": "CWE-79",
+      "fix": "Escape on output / use framework auto-escaping; sanitize rich text with DOMPurify; ship a strict CSP. docs/FIXES.md#xss.",
+      "location": { "uri": "http://localhost:3000/#/search" }
+    },
+    {
+      "id": "AUTHN-8",
+      "family": "AUTHN",
+      "title": "JWT accepted with alg:none / weak secret",
+      "status": "VULN",
+      "severity": "HIGH",
+      "evidence_level": "live",
+      "evidence": "A token re-signed with alg:none is accepted by authenticated endpoints",
+      "owasp": "A07",
+      "cwe": "CWE-347",
+      "fix": "Pin the algorithm (reject none), verify exp/aud/iss, use a strong rotated secret. docs/FIXES.md#authn.",
+      "location": { "uri": "http://localhost:3000/rest/user/whoami" }
+    },
+    {
+      "id": "CFG-1",
+      "family": "CFG",
+      "title": "Missing security headers",
+      "status": "VULN",
+      "severity": "MEDIUM",
+      "evidence_level": "live",
+      "evidence": "No Content-Security-Policy, HSTS, or X-Content-Type-Options on responses",
+      "owasp": "A05",
+      "cwe": "CWE-693",
+      "fix": "Add CSP (nonce-based), HSTS, nosniff, Referrer-Policy, Permissions-Policy. docs/FIXES.md#cfg.",
+      "location": { "uri": "http://localhost:3000/" }
+    },
+    {
+      "id": "SUP-1",
+      "family": "SUP",
+      "title": "Known-vulnerable frontend dependencies",
+      "status": "VULN",
+      "severity": "MEDIUM",
+      "evidence_level": "dep",
+      "evidence": "Dependency audit flags multiple advisories in bundled JS libraries",
+      "owasp": "A06",
+      "cwe": "CWE-1104",
+      "fix": "Upgrade/patch flagged packages; enable Dependabot/Renovate. docs/FIXES.md#sup.",
+      "location": { "uri": "package-lock.json" }
+    },
+    {
+      "id": "CFG-9",
+      "family": "CFG",
+      "title": "Verbose error leaks stack trace",
+      "status": "VULN",
+      "severity": "LOW",
+      "evidence_level": "live",
+      "evidence": "A malformed request returns a full Node stack trace with file paths",
+      "owasp": "A05",
+      "cwe": "CWE-209",
+      "fix": "Return generic errors in prod; log details server-side only. docs/FIXES.md#cfg.",
+      "location": { "uri": "http://localhost:3000/rest/track-order/invalid" }
+    },
+    {
+      "id": "XSS-1",
+      "family": "XSS",
+      "title": "Reflected XSS in path/query",
+      "status": "SAFE",
+      "severity": "INFO",
+      "evidence_level": "live",
+      "evidence": "Probes in path and query are output-encoded; nothing reflected unescaped",
+      "owasp": "A03"
+    }
+  ]
+}
