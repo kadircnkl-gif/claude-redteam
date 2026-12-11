@@ -2,6 +2,11 @@
 
 **A universal, authorized-only penetration-testing subagent for [Claude Code](https://claude.com/claude-code).**
 
+![redteam demo](docs/demo.gif)
+
+> _Illustrative run against a local test target — the agent's real report format
+> (`STATUS ID name -> evidence`, chained impact, and an honest "not tested" list)._
+
 `redteam` is an AI pentest agent you install into Claude Code. Point it at any system
 **you own or are authorized to test** — a web app, API, backend, mobile/desktop client,
 CLI, library or service, in any language or stack — and it will fingerprint the target,
