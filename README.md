@@ -2,6 +2,15 @@
 
 **A universal, authorized-only penetration-testing subagent for [Claude Code](https://claude.com/claude-code).**
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
+![techniques: 150+](https://img.shields.io/badge/techniques-150%2B-f85149)
+![families: 16](https://img.shields.io/badge/families-16-orange)
+![mapped to OWASP Top 10](https://img.shields.io/badge/mapped%20to-OWASP%20Top%2010-1f6feb)
+![authorized-only](https://img.shields.io/badge/scope-authorized--only-d29922)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-3fb950.svg)](CONTRIBUTING.md)
+![GitHub stars](https://img.shields.io/github/stars/kadircnkl-gif/claude-redteam?style=social)
+
 ![redteam demo](docs/demo.gif)
 
 > _Illustrative run against a local test target — the agent's real report format
@@ -36,6 +45,11 @@ repeatable probes — instead of running the same canned scan everywhere.
 > You are responsible for having written permission for anything that is not your own
 > localhost/lab. This tool helps you test **your** security; it is not for attacking
 > others.
+
+![authorization gate demo](docs/auth-gate.gif)
+
+> _The gate in action: an unauthorized public target is refused; a staging host the
+> operator authorizes proceeds._
 
 ---
 
