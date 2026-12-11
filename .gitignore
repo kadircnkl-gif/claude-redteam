@@ -21,6 +21,6 @@ tmp/
 
 # redteam local knowledge base (per-project, private)
 .redteam/
-findings.json
-redteam.sarif
-redteam-report.md
+/findings.json
+/redteam.sarif
+/redteam-report.md

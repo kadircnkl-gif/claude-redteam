@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "redteam",
+          "informationUri": "https://github.com/kadircnkl-gif/claude-redteam",
+          "version": "0.1.0",
+          "rules": [
+            {
+              "id": "AUTHZ-1",
+              "name": "IDOR: any note readable by id with no ownership check",
+              "shortDescription": {
+                "text": "IDOR: any note readable by id with no ownership check"
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#authz",
+              "properties": {
+                "owasp": "API1",
+                "cwe": "CWE-639",
+                "family": "AUTHZ"
+              }
+            },
+            {
+              "id": "XSS-1",
+              "name": "Reflected XSS in /hello?name=",
+              "shortDescription": {
+                "text": "Reflected XSS in /hello?name="
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#xss",
+              "properties": {
+                "owasp": "A03",
+                "cwe": "CWE-79",
+                "family": "XSS"
+              }
+            },
+            {
+              "id": "FRG-7",
+              "name": "CORS reflects any Origin with credentials",
+              "shortDescription": {
+                "text": "CORS reflects any Origin with credentials"
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#frg",
+              "properties": {
+                "owasp": "A05",
+                "cwe": "CWE-942",
+                "family": "FRG"
+              }
+            },
+            {
+              "id": "CFG-6",
+              "name": "Open redirect in /go?url=",
+              "shortDescription": {
+                "text": "Open redirect in /go?url="
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#cfg",
+              "properties": {
+                "owasp": "A05",
+                "cwe": "CWE-601",
+                "family": "CFG"
+              }
+            },
+            {
+              "id": "CFG-1",
+              "name": "Missing security headers",
+              "shortDescription": {
+                "text": "Missing security headers"
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#cfg",
+              "properties": {
+                "owasp": "A05",
+                "cwe": "CWE-693",
+                "family": "CFG"
+              }
+            },
+            {
+              "id": "CFG-9",
+              "name": "Verbose error leaks a stack trace",
+              "shortDescription": {
+                "text": "Verbose error leaks a stack trace"
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#cfg",
+              "properties": {
+                "owasp": "A05",
+                "cwe": "CWE-209",
+                "family": "CFG"
+              }
+            },
+            {
+              "id": "CFG-2",
+              "name": "Stack/version disclosure",
+              "shortDescription": {
+                "text": "Stack/version disclosure"
+              },
+              "helpUri": "https://github.com/kadircnkl-gif/claude-redteam/blob/main/docs/CATALOG.md#cfg",
+              "properties": {
+                "owasp": "A05",
+                "cwe": "CWE-200",
+                "family": "CFG"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "AUTHZ-1",
+          "level": "error",
+          "message": {
+            "text": "GET /api/note?id=2 returns {\"owner\":\"bob\",\"text\":\"bob's SECRET recovery phrase\"} without any auth; enumerating id=1..3 dumps every user's note."
+          },
+          "properties": {
+            "security-severity": "8.0",
+            "status": "VULN",
+            "severity": "HIGH",
+            "owasp": "API1",
+            "cwe": "CWE-639",
+            "fix": "Scope the lookup to the authenticated user and check ownership server-side. docs/FIXES.md#authz"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8099/api/note?id={id}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "XSS-1",
+          "level": "error",
+          "message": {
+            "text": "GET /hello?name=<script>alert(1)</script> reflects the payload unescaped into the HTML body."
+          },
+          "properties": {
+            "security-severity": "8.0",
+            "status": "VULN",
+            "severity": "HIGH",
+            "owasp": "A03",
+            "cwe": "CWE-79",
+            "fix": "Output-encode user input; use template auto-escaping; add a strict CSP. docs/FIXES.md#xss"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8099/hello?name={x}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "FRG-7",
+          "level": "error",
+          "message": {
+            "text": "Request with Origin: https://evil.com is answered with Access-Control-Allow-Origin: https://evil.com and Access-Control-Allow-Credentials: true."
+          },
+          "properties": {
+            "security-severity": "8.0",
+            "status": "VULN",
+            "severity": "HIGH",
+            "owasp": "A05",
+            "cwe": "CWE-942",
+            "fix": "Use an explicit origin allowlist; never reflect arbitrary Origin; never '*' with credentials. docs/FIXES.md#frg"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8099/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CFG-6",
+          "level": "warning",
+          "message": {
+            "text": "GET /go?url=//evil.com responds 302 Location: //evil.com (off-site redirect from raw user input)."
+          },
+          "properties": {
+            "security-severity": "5.5",
+            "status": "VULN",
+            "severity": "MEDIUM",
+            "owasp": "A05",
+            "cwe": "CWE-601",
+            "fix": "Allowlist redirect targets; reject absolute/protocol-relative URLs. docs/FIXES.md#cfg"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8099/go?url={x}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CFG-1",
+          "level": "warning",
+          "message": {
+            "text": "Responses carry no Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options, Referrer-Policy or Permissions-Policy."
+          },
+          "properties": {
+            "security-severity": "5.5",
+            "status": "VULN",
+            "severity": "MEDIUM",
+            "owasp": "A05",
+            "cwe": "CWE-693",
+            "fix": "Add CSP (nonce-based), HSTS, nosniff, Referrer-Policy, Permissions-Policy. docs/FIXES.md#cfg"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8099/"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CFG-9",
+          "level": "note",
+          "message": {
+            "text": "GET /boom returns a full Python traceback in the response body."
+          },
+          "properties": {
+            "security-severity": "3.0",
+            "status": "VULN",
+            "severity": "LOW",
+            "owasp": "A05",
+            "cwe": "CWE-209",
+            "fix": "Return a generic error to clients; log details server-side only. docs/FIXES.md#cfg"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8099/boom"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CFG-2",
+          "level": "note",
+          "message": {
+            "text": "Server: VulnDemo/1.0 and X-Powered-By: ExpressVuln 4.0 headers reveal the stack."
+          },
+          "properties": {
+            "security-severity": "3.0",
+            "status": "VULN",
+            "severity": "LOW",
+            "owasp": "A05",
+            "cwe": "CWE-200",
+            "fix": "Remove/obfuscate Server and X-Powered-By headers. docs/FIXES.md#cfg"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8099/"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "target": "http://127.0.0.1:8099",
+        "generated": "2026-12-12T00:10:00Z"
+      }
+    }
+  ]
+}

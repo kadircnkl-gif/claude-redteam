@@ -1,0 +1,111 @@
+{
+  "tool": "redteam",
+  "version": "0.1.0",
+  "target": "http://127.0.0.1:8099",
+  "generated": "2026-12-12T00:10:00Z",
+  "scope": { "authorized": true, "basis": "loopback" },
+  "findings": [
+    {
+      "id": "AUTHZ-1",
+      "family": "AUTHZ",
+      "title": "IDOR: any note readable by id with no ownership check",
+      "status": "VULN",
+      "severity": "HIGH",
+      "evidence_level": "live",
+      "evidence": "GET /api/note?id=2 returns {\"owner\":\"bob\",\"text\":\"bob's SECRET recovery phrase\"} without any auth; enumerating id=1..3 dumps every user's note.",
+      "owasp": "API1",
+      "cwe": "CWE-639",
+      "fix": "Scope the lookup to the authenticated user and check ownership server-side. docs/FIXES.md#authz",
+      "chain": ["AUTHZ-1 on /api/note", "enumerate id=1..3", "dumped 3 users' private notes incl. a recovery phrase"],
+      "location": { "uri": "http://127.0.0.1:8099/api/note?id={id}" }
+    },
+    {
+      "id": "XSS-1",
+      "family": "XSS",
+      "title": "Reflected XSS in /hello?name=",
+      "status": "VULN",
+      "severity": "HIGH",
+      "evidence_level": "live",
+      "evidence": "GET /hello?name=<script>alert(1)</script> reflects the payload unescaped into the HTML body.",
+      "owasp": "A03",
+      "cwe": "CWE-79",
+      "fix": "Output-encode user input; use template auto-escaping; add a strict CSP. docs/FIXES.md#xss",
+      "location": { "uri": "http://127.0.0.1:8099/hello?name={x}" }
+    },
+    {
+      "id": "FRG-7",
+      "family": "FRG",
+      "title": "CORS reflects any Origin with credentials",
+      "status": "VULN",
+      "severity": "HIGH",
+      "evidence_level": "live",
+      "evidence": "Request with Origin: https://evil.com is answered with Access-Control-Allow-Origin: https://evil.com and Access-Control-Allow-Credentials: true.",
+      "owasp": "A05",
+      "cwe": "CWE-942",
+      "fix": "Use an explicit origin allowlist; never reflect arbitrary Origin; never '*' with credentials. docs/FIXES.md#frg",
+      "location": { "uri": "http://127.0.0.1:8099/" }
+    },
+    {
+      "id": "CFG-6",
+      "family": "CFG",
+      "title": "Open redirect in /go?url=",
+      "status": "VULN",
+      "severity": "MEDIUM",
+      "evidence_level": "live",
+      "evidence": "GET /go?url=//evil.com responds 302 Location: //evil.com (off-site redirect from raw user input).",
+      "owasp": "A05",
+      "cwe": "CWE-601",
+      "fix": "Allowlist redirect targets; reject absolute/protocol-relative URLs. docs/FIXES.md#cfg",
+      "location": { "uri": "http://127.0.0.1:8099/go?url={x}" }
+    },
+    {
+      "id": "CFG-1",
+      "family": "CFG",
+      "title": "Missing security headers",
+      "status": "VULN",
+      "severity": "MEDIUM",
+      "evidence_level": "live",
+      "evidence": "Responses carry no Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options, Referrer-Policy or Permissions-Policy.",
+      "owasp": "A05",
+      "cwe": "CWE-693",
+      "fix": "Add CSP (nonce-based), HSTS, nosniff, Referrer-Policy, Permissions-Policy. docs/FIXES.md#cfg",
+      "location": { "uri": "http://127.0.0.1:8099/" }
+    },
+    {
+      "id": "CFG-9",
+      "family": "CFG",
+      "title": "Verbose error leaks a stack trace",
+      "status": "VULN",
+      "severity": "LOW",
+      "evidence_level": "live",
+      "evidence": "GET /boom returns a full Python traceback in the response body.",
+      "owasp": "A05",
+      "cwe": "CWE-209",
+      "fix": "Return a generic error to clients; log details server-side only. docs/FIXES.md#cfg",
+      "location": { "uri": "http://127.0.0.1:8099/boom" }
+    },
+    {
+      "id": "CFG-2",
+      "family": "CFG",
+      "title": "Stack/version disclosure",
+      "status": "VULN",
+      "severity": "LOW",
+      "evidence_level": "live",
+      "evidence": "Server: VulnDemo/1.0 and X-Powered-By: ExpressVuln 4.0 headers reveal the stack.",
+      "owasp": "A05",
+      "cwe": "CWE-200",
+      "fix": "Remove/obfuscate Server and X-Powered-By headers. docs/FIXES.md#cfg",
+      "location": { "uri": "http://127.0.0.1:8099/" }
+    },
+    {
+      "id": "CFG-5",
+      "family": "CFG",
+      "title": "Unsafe HTTP methods",
+      "status": "SAFE",
+      "severity": "INFO",
+      "evidence_level": "live",
+      "evidence": "TRACE is refused with 501 Not Implemented.",
+      "owasp": "A05"
+    }
+  ]
+}
