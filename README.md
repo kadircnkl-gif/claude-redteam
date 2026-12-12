@@ -16,6 +16,30 @@
 > _Illustrative run against a local test target — the agent's real report format
 > (`STATUS ID name -> evidence`, chained impact, and an honest "not tested" list)._
 
+## ⚡ Quick start (30 seconds)
+
+```bash
+# 1. Install inside Claude Code
+/plugin marketplace add kadircnkl-gif/claude-redteam
+/plugin install redteam@claude-redteam
+
+# 2. Point it at something you own
+/redteam http://localhost:3000
+```
+
+No binary to build, no config file. Want a safe target to try it on? Spin up OWASP Juice
+Shop with one command from [`examples/`](examples/), or just run
+`/redteam scan this repo for secrets, vulnerable dependencies and risky code`.
+
+## Why redteam?
+
+| Typical scanner | `redteam` |
+|-----------------|-----------|
+| Runs the same canned checks everywhere | **Reasons about your target** — reads your code, finds your endpoints, picks the next move from each result |
+| Dumps hundreds of unverified alerts | **A VULN must reproduce twice** with a re-runnable PoC, so false positives stay out |
+| Stops at one bug | **Chains findings** to show real impact (IDOR → enumerate → dump) without ever detonating |
+| Opaque score | **CVSS 3.1 + SARIF + HTML report**, with a concrete fix for every finding |
+
 `redteam` is an AI pentest agent you install into Claude Code. Point it at any system
 **you own or are authorized to test** — a web app, API, backend, mobile/desktop client,
 CLI, library or service, in any language or stack — and it will fingerprint the target,
@@ -111,7 +135,7 @@ repeatable probes — instead of running the same canned scan everywhere.
 ### As a Claude Code plugin (recommended)
 
 ```bash
-# From your own fork/clone, add it as a local plugin marketplace:
+# Add this repo as a plugin marketplace, then install:
 /plugin marketplace add kadircnkl-gif/claude-redteam
 /plugin install redteam@claude-redteam
 ```
@@ -211,6 +235,12 @@ Then turn the results into SARIF for the Security tab:
 ```bash
 python scripts/to_sarif.py findings.json -o redteam.sarif
 ```
+
+## Feedback & support
+
+Found a false positive, a missing technique, or a stack it handles badly? Please
+[open an issue](https://github.com/kadircnkl-gif/claude-redteam/issues). If `redteam` saved
+you time, a ⭐ helps other people find it.
 
 ## Contributing
 
